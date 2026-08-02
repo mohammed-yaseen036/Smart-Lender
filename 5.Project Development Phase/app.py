@@ -21,24 +21,42 @@ def predict():
 
 @app.route('/submit', methods=["POST", "GET"])  # route to show the predictions in a web UI
 def submit():
-    # reading the inputs given by the user
-    input_feature = [float(x) for x in request.form.values()]
+    try:
+        input_feature = [float(value) for value in request.form.values()]
+    except ValueError:
+        return render_template("submit.html", error="Please complete every field with a valid number.")
+
     input_feature = np.array(input_feature).reshape(1, -1)
-
-    # scaling the input using the same scaler fit during training
     data_scaled = scale.transform(input_feature)
-
-    # predictions using the loaded model file
     prediction = model.predict(data_scaled)
-    print(prediction)
     prediction = int(prediction[0])
-    print(type(prediction))
 
-    if prediction == 0:
-        return render_template("submit.html", result="Loan will Not be Approved")
-    else:
-        return render_template("submit.html", result="Loan will be Approved")
-        # showing the prediction results in a UI
+    applicant_income = input_feature[0][5]
+    coapplicant_income = input_feature[0][6]
+    loan_amount = input_feature[0][7] * 1000
+    credit_history = input_feature[0][9]
+    self_employed = input_feature[0][4]
+
+    review_items = []
+    if credit_history == 0:
+        review_items.append("Verify repayment history with an approved credit bureau or supporting records.")
+    if loan_amount > (applicant_income + coapplicant_income) * 12 * 0.45:
+        review_items.append("Confirm affordability with current income and liability documents before progressing.")
+    if self_employed == 1:
+        review_items.append("Request business-income continuity documents for a manual underwriter review.")
+    if not review_items:
+        review_items.append("Verify the declared income and identity evidence before any lending decision.")
+
+    model_signal = "positive" if prediction == 1 else "cautious"
+    result = "Eligible for human review" if prediction == 1 else "Needs additional verification"
+    return render_template(
+        "submit.html",
+        result=result,
+        model_signal=model_signal,
+        review_items=review_items,
+        income=int(applicant_income + coapplicant_income),
+        loan_amount=int(loan_amount),
+    )
 
 
 if __name__ == "__main__":

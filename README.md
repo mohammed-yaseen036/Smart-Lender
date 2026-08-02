@@ -10,7 +10,11 @@ pinned: false
 
 # Smart Lender
 
-Machine learning-powered web application to predict loan applicant creditworthiness using Decision Tree, Random Forest, KNN, and XGBoost classifiers.
+An explainable, human-in-the-loop credit review assistant. The existing ML model supplies a non-binding signal; the review agent turns it into an evidence checklist and requires a human reviewer to make every lending decision.
+
+## Hackathon update: SmartLender Review Agent
+
+The app now frames the model as decision support rather than an automated approval engine. After an applicant profile is submitted, it produces a reviewer brief with a model signal, affordability and evidence checks, and an explicit human-review handoff. It must not be used to make real lending decisions.
 
 ## Team
 - Mohammed Yaseen Shaik (Team Lead)
